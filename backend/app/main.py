@@ -1,31 +1,60 @@
-import os
-from collections.abc import Generator
+from contextlib import asynccontextmanager
 
-from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import Session
 
-POSTGRES_USER = os.getenv("POSTGRES_USER", "postgres")
-POSTGRES_PASSWORD = os.getenv("POSTGRES_PASSWORD", "postgres")
-POSTGRES_SERVER = os.getenv("POSTGRES_SERVER", "localhost")
-POSTGRES_PORT = os.getenv("POSTGRES_PORT", "5432")
-POSTGRES_DB = os.getenv("POSTGRES_DB", "app_db")
+from app.db.session import Base, SessionLocal, engine
+from app.models.category import Category
 
-DATABASE_URL = (
-    f"postgresql+psycopg2://{POSTGRES_USER}:{POSTGRES_PASSWORD}"
-    f"@{POSTGRES_SERVER}:{POSTGRES_PORT}/{POSTGRES_DB}"
-)
-
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
-
-class Base(DeclarativeBase):
-    pass
+DEFAULT_CATEGORIES = [
+    "Мебель",
+    "Бытовая техника",
+    "Электроника",
+    "Книги и учеба",
+    "Одежда и обувь",
+    "Спорт и отдых",
+    "Другое",
+]
 
 
-def get_db() -> Generator[Session, None, None]:
+def init_db(db: Session) -> None:
+    Base.metadata.create_all(bind=engine)
+
+    if db.query(Category).first() is None:
+        categories = [Category(name=name) for name in DEFAULT_CATEGORIES]
+        db.add_all(categories)
+        db.commit()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     db = SessionLocal()
     try:
-        yield db
+        init_db(db)
     finally:
         db.close()
+    yield
+
+
+app = FastAPI(title="Backend API", lifespan=lifespan)
+
+origins = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
