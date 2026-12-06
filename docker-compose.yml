@@ -38,6 +38,7 @@ services:
       - SECRET_KEY=${SECRET_KEY:-development-secret-key-change-in-production-12345}
     volumes:
       - ./backend:/app
+      - ./frontend:/app/frontend:ro
       - media_data:/app/media
     depends_on:
       db:

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+  <rect width="600" height="400" fill="#edf7f0"/>
+  <path d="M235 105 L270 95 L300 118 L330 95 L365 105 L400 150 L368 175 L350 155 L350 245 L250 245 L250 155 L232 175 L200 150 Z" fill="#008746"/>
+  <text x="300" y="185" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="800" fill="#ffffff">ТПУ</text>
+  <text x="300" y="300" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="700" fill="#1a1a1a">Одежда и мерч</text>
+  <text x="300" y="330" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#008746">Политех Маркет</text>
+</svg>

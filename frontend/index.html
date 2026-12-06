@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700;800&display=swap" rel="stylesheet">
-    
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="style.css">
@@ -15,15 +15,28 @@
 <body>
 
     <!-- 1. НАВИГАЦИЯ -->
-    <nav class="navbar navbar-expand-lg bg-white border-bottom py-3">
+    <nav class="navbar navbar-expand-lg bg-white border-bottom py-3 sticky-top">
         <div class="container">
-            <!-- Название в шапке -->
             <a class="navbar-brand fw-bold fs-3" href="#" style="color: var(--tpu-dark); letter-spacing: -0.5px;">
                 Политех Маркет
             </a>
-            <button class="btn btn-tpu rounded-1 px-4 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#createAdModal">
-                <i class="bi bi-plus-lg me-1"></i> Подать объявление
-            </button>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <!-- Гость -->
+                <button id="btnOpenAuth" class="btn btn-outline-tpu rounded-1 px-3 py-2 fw-semibold">
+                    <i class="bi bi-person me-1"></i> Войти
+                </button>
+                <!-- Авторизованный пользователь -->
+                <button id="btnOpenCabinet" class="btn btn-outline-tpu rounded-1 px-3 py-2 fw-semibold d-none">
+                    <i class="bi bi-person-circle me-1"></i> <span id="navUserName">Личный кабинет</span>
+                </button>
+                <button id="btnLogout" class="btn btn-light rounded-1 px-3 py-2 fw-semibold d-none" title="Выйти">
+                    <i class="bi bi-box-arrow-right"></i>
+                </button>
+
+                <button id="btnOpenCreateAd" class="btn btn-tpu rounded-1 px-4 py-2 fw-semibold">
+                    <i class="bi bi-plus-lg me-1"></i> Подать объявление
+                </button>
+            </div>
         </div>
     </nav>
 
@@ -38,7 +51,7 @@
                     Учебники, техника для общаги, мерч и многое другое. Покупай выгодно, продавай быстро.
                 </p>
             </div>
-            <!-- Декоративные квадраты -->
+            <!-- Декоративные квадраты в стиле ТПУ -->
             <div class="col-lg-4 text-lg-end d-none d-lg-block">
                 <div class="d-inline-flex flex-wrap gap-2 justify-content-end" style="width: 150px;">
                     <div style="width: 45px; height: 45px; background: var(--tpu-green); border-radius: 4px;"></div>
@@ -50,56 +63,127 @@
         </div>
     </div>
 
-    <!-- 3. ФИЛЬТРЫ -->
-    <div class="container mb-5">
-        <div class="row g-3 p-4 rounded-3 shadow-sm bg-white">
-            <div class="col-12 col-md-8">
-                <input type="text" id="searchInput" class="form-control form-control-lg bg-light border-0" placeholder="Что ищем? (конспект, микроволновка, халат...)">
-            </div>
-            <div class="col-12 col-md-4">
-                <select id="categoryFilter" class="form-select form-select-lg bg-light border-0">
-                    <option value="all">Все категории</option>
-                    <option value="study">Учеба и книги</option>
-                    <option value="tech">Техника и гаджеты</option>
-                    <option value="dorm">Для общаги и дома</option>
-                    <option value="clothes">Одежда и мерч</option>
-                </select>
+    <!-- 3. ПАНЕЛЬ ПОИСКА И ДИНАМИЧЕСКИХ ФИЛЬТРОВ (ФТ-06, ФТ-07, ФТ-08) -->
+    <div class="container mb-4">
+        <div class="p-4 rounded-3 shadow-sm bg-white">
+            <div class="row g-3">
+                <div class="col-12 col-lg-5">
+                    <input type="text" id="searchInput" class="form-control form-control-lg bg-light border-0" placeholder="Что ищем? (конспект, чайник, лампа...)">
+                </div>
+                <div class="col-12 col-md-6 col-lg-3">
+                    <select id="categoryFilter" class="form-select form-select-lg bg-light border-0">
+                        <option value="all">Все категории</option>
+                        <option value="study">Учеба и книги</option>
+                        <option value="tech">Техника и гаджеты</option>
+                        <option value="dorm">Для общаги и дома</option>
+                        <option value="clothes">Одежда и мерч</option>
+                        <option value="sport">Спорт и отдых</option>
+                        <option value="other">Другое</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <select id="dormFilter" class="form-select form-select-lg bg-light border-0">
+                        <option value="all">Все общежития кампуса</option>
+                        <option value="Общежитие №1">Общежитие №1</option>
+                        <option value="Общежитие №2">Общежитие №2</option>
+                        <option value="Общежитие №7">Общежитие №7</option>
+                        <option value="Общежитие №10">Общежитие №10</option>
+                        <option value="Общежитие №12">Общежитие №12</option>
+                        <option value="Общежитие №13">Общежитие №13</option>
+                        <option value="Общежитие №14">Общежитие №14</option>
+                        <option value="Общежитие №15">Общежитие №15</option>
+                        <option value="Общежитие №16">Общежитие №16</option>
+                        <option value="Общежитие №17">Общежитие №17</option>
+                        <option value="Общежитие №18">Общежитие №18</option>
+                        <option value="Общежитие №19">Общежитие №19</option>
+                        <option value="Учебные корпуса">Учебные корпуса</option>
+                    </select>
+                </div>
+
+                <!-- Вторая строка: тип сделки, диапазон цен, сортировка -->
+                <div class="col-6 col-md-3">
+                    <select id="dealTypeFilter" class="form-select bg-light border-0">
+                        <option value="all">Любой тип сделки</option>
+                        <option value="sale">Продажа</option>
+                        <option value="free">Отдам даром</option>
+                        <option value="exchange">Обмен</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <input type="number" id="priceMin" class="form-control bg-light border-0" min="0" placeholder="Цена от, ₽">
+                </div>
+                <div class="col-6 col-md-2">
+                    <input type="number" id="priceMax" class="form-control bg-light border-0" min="0" placeholder="Цена до, ₽">
+                </div>
+                <div class="col-6 col-md-3">
+                    <select id="sortSelect" class="form-select bg-light border-0">
+                        <option value="newest">Сначала новые</option>
+                        <option value="price_asc">Сначала дешевле</option>
+                        <option value="price_desc">Сначала дороже</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-2 d-grid">
+                    <button id="btnResetFilters" class="btn btn-light border">Сбросить</button>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- 4. СЕТКА КАРТОЧЕК -->
+    <!-- Инфо о результатах -->
+    <div class="container mb-3 d-flex justify-content-between align-items-center">
+        <span id="resultsCount" class="text-secondary small">Загрузка каталога...</span>
+    </div>
+
+    <!-- 4. СЕТКА КАРТОЧЕК И ПАГИНАЦИЯ (ФТ-04) -->
     <div class="container pb-5">
         <div id="loadingSpinner" class="text-center my-5 d-none">
             <div class="spinner-border text-success" role="status" style="width: 3rem; height: 3rem;"></div>
         </div>
         <div id="networkError" class="alert alert-danger d-none text-center rounded-3" role="alert">
-            <i class="bi bi-exclamation-triangle"></i> Не удалось загрузить объявления.
+            <i class="bi bi-exclamation-triangle"></i> Не удалось загрузить объявления. Проверьте запуск бэкенда.
         </div>
         <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4" id="adsGrid"></div>
+
+        <!-- Пагинация -->
+        <nav id="paginationWrapper" class="mt-5 d-none" aria-label="Пагинация каталога">
+            <ul class="pagination justify-content-center" id="paginationList"></ul>
+        </nav>
     </div>
 
-    <!-- 5. МОДАЛЬНОЕ ОКНО ДЕТАЛЕЙ -->
+    <!-- 5. МОДАЛЬНОЕ ОКНО ДЕТАЛЕЙ С ГАЛЕРЕЕЙ (ФТ-05) -->
     <div class="modal fade" id="adDetailModal" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog modal-lg">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content border-0 rounded-3">
           <div class="modal-header border-0 pb-0">
             <h5 class="modal-title fw-bold fs-3" id="detailTitle">Загрузка...</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
           <div class="modal-body">
-            <img id="detailImage" src="" class="img-fluid rounded-2 mb-4 w-100" style="max-height: 400px; object-fit: cover;">
-            <div class="d-flex gap-2 mb-3">
-                <span id="detailDealBadge" class="badge bg-tpu">Тип</span>
-                <span id="detailCategoryBadge" class="badge bg-secondary">Категория</span>
+            <!-- Галерея фотографий -->
+            <div id="detailCarousel" class="carousel slide mb-3" data-bs-ride="false">
+                <div class="carousel-inner" id="detailCarouselInner"></div>
+                <button class="carousel-control-prev" id="detailPrevBtn" type="button" data-bs-target="#detailCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon bg-dark rounded-circle p-2" aria-hidden="true"></span>
+                </button>
+                <button class="carousel-control-next" id="detailNextBtn" type="button" data-bs-target="#detailCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon bg-dark rounded-circle p-2" aria-hidden="true"></span>
+                </button>
             </div>
-            <h2 id="detailPrice" class="fw-bold mb-2" style="color: var(--tpu-green);">0 ₽</h2>
-            <p class="text-muted small mb-4" id="detailDate">Дата</p>
+            <div id="detailThumbs" class="d-flex gap-2 mb-3 flex-wrap"></div>
+
+            <div class="d-flex gap-2 mb-3 flex-wrap">
+                <span id="detailDealBadge" class="badge bg-tpu">Тип</span>
+                <span id="detailConditionBadge" class="badge bg-warning text-dark">Б/У</span>
+                <span id="detailCategoryBadge" class="badge bg-secondary">Категория</span>
+                <span id="detailDormBadge" class="badge bg-light text-dark border"><i class="bi bi-geo-alt me-1"></i>Общежитие</span>
+            </div>
+            <h2 id="detailPrice" class="fw-bold mb-1" style="color: var(--tpu-green);">0 ₽</h2>
+            <p class="text-muted small mb-4" id="detailMeta">Автор • Дата</p>
             <h6 class="fw-bold">Описание:</h6>
             <p id="detailDescription" style="white-space: pre-wrap;">...</p>
           </div>
           <div class="modal-footer border-0 pt-0">
-            <a href="#" id="detailVkLink" target="_blank" class="btn btn-tpu w-100 py-3 fw-bold">
+            <a href="#" id="detailVkLink" target="_blank" rel="noopener noreferrer" class="btn btn-tpu w-100 py-3 fw-bold">
                 <i class="bi bi-chat-dots me-2"></i> Связаться с продавцом (ВК)
             </a>
           </div>
@@ -107,9 +191,9 @@
       </div>
     </div>
 
-    <!-- 6. МОДАЛЬНОЕ ОКНО СОЗДАНИЯ -->
+    <!-- 6. МОДАЛЬНОЕ ОКНО СОЗДАНИЯ ОБЪЯВЛЕНИЯ (ФТ-02, ФТ-03, ФТ-11) -->
     <div class="modal fade" id="createAdModal" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog modal-lg">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content border-0 rounded-3">
           <div class="modal-header border-0">
             <h5 class="modal-title fw-bold fs-4">Новое объявление</h5>
@@ -121,7 +205,7 @@
               <div class="row g-3">
                 <div class="col-12">
                   <label class="form-label fw-semibold">Название *</label>
-                  <input type="text" class="form-control" id="adTitle" required minlength="3">
+                  <input type="text" class="form-control" id="adTitle" required minlength="3" maxlength="200" placeholder="Например: Учебник по физике или настольная лампа">
                   <div class="invalid-feedback">Минимум 3 символа.</div>
                 </div>
                 <div class="col-md-6">
@@ -132,33 +216,67 @@
                     <option value="tech">Техника и гаджеты</option>
                     <option value="dorm">Для общаги и дома</option>
                     <option value="clothes">Одежда и мерч</option>
+                    <option value="sport">Спорт и отдых</option>
+                    <option value="other">Другое</option>
                   </select>
                   <div class="invalid-feedback">Выберите категорию.</div>
                 </div>
                 <div class="col-md-6">
+                  <label class="form-label fw-semibold">Общежитие / корпус *</label>
+                  <select class="form-select" id="adDormitory" required>
+                    <option value="" selected disabled>Где забирать?</option>
+                    <option value="Общежитие №1">Общежитие №1</option>
+                    <option value="Общежитие №2">Общежитие №2</option>
+                    <option value="Общежитие №7">Общежитие №7</option>
+                    <option value="Общежитие №10">Общежитие №10</option>
+                    <option value="Общежитие №12">Общежитие №12</option>
+                    <option value="Общежитие №13">Общежитие №13</option>
+                    <option value="Общежитие №14">Общежитие №14</option>
+                    <option value="Общежитие №15">Общежитие №15</option>
+                    <option value="Общежитие №16">Общежитие №16</option>
+                    <option value="Общежитие №17">Общежитие №17</option>
+                    <option value="Общежитие №18">Общежитие №18</option>
+                    <option value="Общежитие №19">Общежитие №19</option>
+                    <option value="Учебные корпуса">Учебные корпуса</option>
+                  </select>
+                  <div class="invalid-feedback">Укажите общежитие.</div>
+                </div>
+                <div class="col-md-4">
                   <label class="form-label fw-semibold">Тип сделки *</label>
                   <select class="form-select" id="adDealType" required>
-                    <option value="" selected disabled>Выберите...</option>
-                    <option value="sale">Продажа</option>
-                    <option value="free">Отдам бесплатно</option>
+                    <option value="sale" selected>Продажа</option>
+                    <option value="free">Отдам даром</option>
                     <option value="exchange">Обмен</option>
                   </select>
-                  <div class="invalid-feedback">Выберите тип.</div>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-4">
                   <label class="form-label fw-semibold">Цена (₽) *</label>
-                  <input type="number" class="form-control" id="adPrice" required min="0">
-                  <div class="invalid-feedback">Укажите цену.</div>
+                  <input type="number" class="form-control" id="adPrice" required min="0" value="0">
+                  <div class="form-text" id="dealHint">Цена 0 ₽ автоматически ставит «Отдам даром»</div>
                 </div>
-                <div class="col-md-6">
-                  <label class="form-label fw-semibold">Ссылка на ВК *</label>
-                  <input type="url" class="form-control" id="adVk" required placeholder="https://vk.com/username">
-                  <div class="invalid-feedback">Укажите ссылку.</div>
+                <div class="col-md-4">
+                  <label class="form-label fw-semibold">Состояние *</label>
+                  <select class="form-select" id="adCondition" required>
+                    <option value="used" selected>Б/У</option>
+                    <option value="new">Новое</option>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold">Ссылка на ВК для связи *</label>
+                  <input type="text" class="form-control" id="adVk" required placeholder="https://vk.com/username">
+                  <div class="invalid-feedback">Укажите ссылку на ВК.</div>
                 </div>
                 <div class="col-12">
                   <label class="form-label fw-semibold">Описание *</label>
-                  <textarea class="form-control" id="adDescription" rows="3" required></textarea>
-                  <div class="invalid-feedback">Добавьте описание.</div>
+                  <textarea class="form-control" id="adDescription" rows="3" required minlength="5" placeholder="Опишите состояние вещи и удобное время передачи"></textarea>
+                  <div class="invalid-feedback">Добавьте описание (минимум 5 символов).</div>
+                </div>
+                <!-- Загрузка до 5 фото с предпросмотром (ФТ-03) -->
+                <div class="col-12">
+                  <label class="form-label fw-semibold">Фотографии товара (до 5 шт.)</label>
+                  <input type="file" class="form-control" id="adPhotos" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+                  <div class="form-text" id="photoCounter">Выбрано 0 из 5 фото (JPG, PNG, WEBP до 5 МБ)</div>
+                  <div id="photoPreviewContainer" class="photo-preview-grid mt-2"></div>
                 </div>
               </div>
             </form>
@@ -171,12 +289,118 @@
       </div>
     </div>
 
-    <!-- 7. УВЕДОМЛЕНИЕ (TOAST) -->
+    <!-- 7. МОДАЛЬНОЕ ОКНО ВХОДА И РЕГИСТРАЦИИ В СТИЛЕ ТПУ (ФТ-01) -->
+    <div class="modal fade" id="authModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content border-0 rounded-3">
+          <div class="modal-header border-0 pb-0">
+            <h5 class="modal-title fw-bold fs-4">Аккаунт Политех Маркет</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <ul class="nav nav-pills nav-fill mb-4 bg-light p-1 rounded-2" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="tabLoginBtn" data-bs-toggle="pill" data-bs-target="#tabLogin" type="button">Вход</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tabRegisterBtn" data-bs-toggle="pill" data-bs-target="#tabRegister" type="button">Регистрация</button>
+              </li>
+            </ul>
+
+            <div id="authError" class="alert alert-danger d-none rounded-3 small"></div>
+
+            <div class="tab-content">
+              <!-- Вход -->
+              <div class="tab-pane fade show active" id="tabLogin">
+                <form id="loginForm">
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold">Email</label>
+                    <input type="email" id="loginEmail" class="form-control" required placeholder="student@tpu.ru">
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold">Пароль</label>
+                    <input type="password" id="loginPassword" class="form-control" required placeholder="••••••">
+                  </div>
+                  <button type="submit" class="btn btn-tpu w-100 py-2 fw-semibold">Войти</button>
+                  <div class="mt-3 p-2 rounded bg-light small text-secondary text-center">
+                    Демо-аккаунт: <b>demo@tpu.ru</b> / <b>demo1234</b>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Регистрация -->
+              <div class="tab-pane fade" id="tabRegister">
+                <form id="registerForm">
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold">Имя *</label>
+                    <input type="text" id="regName" class="form-control" required minlength="2" placeholder="Иван Иванов">
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold">Email *</label>
+                    <input type="email" id="regEmail" class="form-control" required placeholder="ivan@tpu.ru">
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold">Пароль (от 4 символов) *</label>
+                    <input type="password" id="regPassword" class="form-control" required minlength="4" placeholder="Придумайте пароль">
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold">Ссылка на ВК *</label>
+                    <input type="text" id="regVk" class="form-control" required placeholder="https://vk.com/username">
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold">Ваше общежитие</label>
+                    <select id="regDorm" class="form-select">
+                      <option value="Общежитие №1">Общежитие №1</option>
+                      <option value="Общежитие №2">Общежитие №2</option>
+                      <option value="Общежитие №7">Общежитие №7</option>
+                      <option value="Общежитие №10">Общежитие №10</option>
+                      <option value="Общежитие №12" selected>Общежитие №12</option>
+                      <option value="Общежитие №13">Общежитие №13</option>
+                      <option value="Общежитие №14">Общежитие №14</option>
+                      <option value="Общежитие №15">Общежитие №15</option>
+                      <option value="Общежитие №16">Общежитие №16</option>
+                      <option value="Общежитие №17">Общежитие №17</option>
+                      <option value="Общежитие №18">Общежитие №18</option>
+                      <option value="Общежитие №19">Общежитие №19</option>
+                      <option value="Учебные корпуса">Учебные корпуса</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn btn-tpu w-100 py-2 fw-semibold">Зарегистрироваться</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. ЛИЧНЫЙ КАБИНЕТ: УПРАВЛЕНИЕ ОБЪЯВЛЕНИЯМИ (ФТ-09) -->
+    <div class="modal fade" id="cabinetModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content border-0 rounded-3">
+          <div class="modal-header border-0">
+            <div>
+              <h5 class="modal-title fw-bold fs-4">Личный кабинет</h5>
+              <small class="text-secondary" id="cabinetUserInfo"></small>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div id="myAdsList" class="d-flex flex-column gap-3"></div>
+          </div>
+          <div class="modal-footer border-0">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Закрыть</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. УВЕДОМЛЕНИЕ (TOAST) -->
     <div class="toast-container position-fixed bottom-0 end-0 p-3">
-      <div id="successToast" class="toast align-items-center text-white border-0 rounded-3" style="background-color: var(--tpu-green);" role="alert">
+      <div id="appToast" class="toast align-items-center text-white border-0 rounded-3" style="background-color: var(--tpu-green);" role="alert">
         <div class="d-flex">
-          <div class="toast-body fw-semibold">
-            <i class="bi bi-check-circle-fill me-2"></i> Объявление успешно опубликовано!
+          <div class="toast-body fw-semibold" id="appToastBody">
+            <i class="bi bi-check-circle-fill me-2"></i> Готово!
           </div>
           <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
         </div>

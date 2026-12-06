@@ -18,11 +18,22 @@ html, body {
 .btn-tpu {
     background-color: var(--tpu-green);
     color: white;
-    transition: all 0.3s ease;
+    transition: all 0.25s ease;
     border: none;
 }
-.btn-tpu:hover {
+.btn-tpu:hover, .btn-tpu:focus {
     background-color: var(--tpu-green-hover);
+    color: white;
+}
+
+.btn-outline-tpu {
+    border: 1.5px solid var(--tpu-green);
+    color: var(--tpu-green);
+    background-color: transparent;
+    transition: all 0.25s ease;
+}
+.btn-outline-tpu:hover {
+    background-color: var(--tpu-green);
     color: white;
 }
 
@@ -33,7 +44,7 @@ html, body {
 .ad-card {
     transition: transform 0.3s ease, box-shadow 0.3s ease;
     border: none;
-    border-radius: 8px;
+    border-radius: 10px;
     background-color: #ffffff;
     overflow: hidden;
     cursor: pointer;
@@ -41,6 +52,12 @@ html, body {
 .ad-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08) !important;
+}
+.ad-card .card-img-wrapper {
+    position: relative;
+    overflow: hidden;
+    height: 200px;
+    background: #eef2f0;
 }
 .ad-card .card-img-top {
     object-fit: cover;
@@ -51,6 +68,16 @@ html, body {
 .ad-card:hover .card-img-top {
     transform: scale(1.05);
 }
+.photo-count-badge {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: rgba(26, 26, 26, 0.72);
+    color: #fff;
+    font-size: 0.75rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+}
 .card-title {
     white-space: normal;
     display: -webkit-box;
@@ -58,6 +85,90 @@ html, body {
     -webkit-box-orient: vertical;
     overflow: hidden;
     font-weight: 700;
+}
+
+/* Превью фотографий при создании */
+.photo-preview-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.photo-preview-item {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #dee2e6;
+}
+.photo-preview-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.photo-preview-remove {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(26, 26, 26, 0.8);
+    color: #fff;
+    font-size: 13px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.photo-preview-remove:hover {
+    background: #dc3545;
+}
+
+/* Галерея в детальном окне */
+.detail-carousel-img {
+    height: 360px;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #eef2f0;
+}
+.detail-thumb {
+    width: 68px;
+    height: 52px;
+    object-fit: cover;
+    border-radius: 6px;
+    cursor: pointer;
+    opacity: 0.65;
+    border: 2px solid transparent;
+    transition: all 0.2s ease;
+}
+.detail-thumb.active, .detail-thumb:hover {
+    opacity: 1;
+    border-color: var(--tpu-green);
+}
+
+/* Вкладки авторизации в стиле ТПУ */
+.nav-pills .nav-link {
+    color: var(--tpu-dark);
+    font-weight: 600;
+}
+.nav-pills .nav-link.active {
+    background-color: var(--tpu-green);
+    color: #fff;
+}
+
+/* Пагинация */
+.pagination .page-link {
+    color: var(--tpu-dark);
+    border: none;
+    border-radius: 8px;
+    margin: 0 3px;
+}
+.pagination .page-item.active .page-link {
+    background-color: var(--tpu-green);
+    color: #fff;
 }
 
 /* Инпуты */
