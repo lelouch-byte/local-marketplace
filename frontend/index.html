@@ -21,20 +21,19 @@
                 Политех Маркет
             </a>
             <div class="d-flex align-items-center gap-2 flex-wrap">
+                <button id="btnOpenCreateAd" class="btn btn-tpu rounded-1 px-4 py-2 fw-semibold">
+                    <i class="bi bi-plus-lg me-1"></i> Подать объявление
+                </button>
                 <!-- Гость -->
                 <button id="btnOpenAuth" class="btn btn-outline-tpu rounded-1 px-3 py-2 fw-semibold">
                     <i class="bi bi-person me-1"></i> Войти
                 </button>
                 <!-- Авторизованный пользователь -->
                 <button id="btnOpenCabinet" class="btn btn-outline-tpu rounded-1 px-3 py-2 fw-semibold d-none">
-                    <i class="bi bi-person-circle me-1"></i> <span id="navUserName">Личный кабинет</span>
+                    <i class="bi bi-person-circle me-1"></i> <span id="navUserName">Профиль</span>
                 </button>
-                <button id="btnLogout" class="btn btn-light rounded-1 px-3 py-2 fw-semibold d-none" title="Выйти">
-                    <i class="bi bi-box-arrow-right"></i>
-                </button>
-
-                <button id="btnOpenCreateAd" class="btn btn-tpu rounded-1 px-4 py-2 fw-semibold">
-                    <i class="bi bi-plus-lg me-1"></i> Подать объявление
+                <button id="btnLogout" class="btn btn-light border rounded-1 px-3 py-2 fw-semibold d-none" title="Выйти">
+                    <i class="bi bi-box-arrow-right me-1"></i> Выйти
                 </button>
             </div>
         </div>
@@ -222,26 +221,13 @@
                   <div class="invalid-feedback">Выберите категорию.</div>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label fw-semibold">Общежитие / корпус *</label>
-                  <select class="form-select" id="adDormitory" required>
-                    <option value="" selected disabled>Где забирать?</option>
-                    <option value="Общежитие №1">Общежитие №1</option>
-                    <option value="Общежитие №2">Общежитие №2</option>
-                    <option value="Общежитие №7">Общежитие №7</option>
-                    <option value="Общежитие №10">Общежитие №10</option>
-                    <option value="Общежитие №12">Общежитие №12</option>
-                    <option value="Общежитие №13">Общежитие №13</option>
-                    <option value="Общежитие №14">Общежитие №14</option>
-                    <option value="Общежитие №15">Общежитие №15</option>
-                    <option value="Общежитие №16">Общежитие №16</option>
-                    <option value="Общежитие №17">Общежитие №17</option>
-                    <option value="Общежитие №18">Общежитие №18</option>
-                    <option value="Общежитие №19">Общежитие №19</option>
-                    <option value="Учебные корпуса">Учебные корпуса</option>
+                  <label class="form-label fw-semibold">Состояние *</label>
+                  <select class="form-select" id="adCondition" required>
+                    <option value="used" selected>Б/У</option>
+                    <option value="new">Новое</option>
                   </select>
-                  <div class="invalid-feedback">Укажите общежитие.</div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-6">
                   <label class="form-label fw-semibold">Тип сделки *</label>
                   <select class="form-select" id="adDealType" required>
                     <option value="sale" selected>Продажа</option>
@@ -249,22 +235,20 @@
                     <option value="exchange">Обмен</option>
                   </select>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-6">
                   <label class="form-label fw-semibold">Цена (₽) *</label>
                   <input type="number" class="form-control" id="adPrice" required min="0" value="0">
                   <div class="form-text" id="dealHint">Цена 0 ₽ автоматически ставит «Отдам даром»</div>
                 </div>
-                <div class="col-md-4">
-                  <label class="form-label fw-semibold">Состояние *</label>
-                  <select class="form-select" id="adCondition" required>
-                    <option value="used" selected>Б/У</option>
-                    <option value="new">Новое</option>
-                  </select>
-                </div>
                 <div class="col-12">
-                  <label class="form-label fw-semibold">Ссылка на ВК для связи *</label>
-                  <input type="text" class="form-control" id="adVk" required placeholder="https://vk.com/username">
-                  <div class="invalid-feedback">Укажите ссылку на ВК.</div>
+                  <div class="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="small text-secondary" id="createAdProfileHint">
+                      Контакты и общежитие подтянутся из вашего профиля.
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-tpu" id="btnEditProfileFromCreate">
+                      Изменить в профиле
+                    </button>
+                  </div>
                 </div>
                 <div class="col-12">
                   <label class="form-label fw-semibold">Описание *</label>
@@ -345,7 +329,7 @@
                   </div>
                   <div class="mb-3">
                     <label class="form-label fw-semibold">Ссылка на ВК *</label>
-                    <input type="text" id="regVk" class="form-control" required placeholder="https://vk.com/username">
+                    <input type="text" id="regVk" class="form-control" required placeholder="https://vk.ru/tpunews">
                   </div>
                   <div class="mb-3">
                     <label class="form-label fw-semibold">Ваше общежитие</label>
@@ -374,18 +358,65 @@
       </div>
     </div>
 
-    <!-- 8. ЛИЧНЫЙ КАБИНЕТ: УПРАВЛЕНИЕ ОБЪЯВЛЕНИЯМИ (ФТ-09) -->
+    <!-- 8. ЛИЧНЫЙ КАБИНЕТ: ЛИЧНЫЕ ДАННЫЕ И УПРАВЛЕНИЕ ОБЪЯВЛЕНИЯМИ (ФТ-09) -->
     <div class="modal fade" id="cabinetModal" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content border-0 rounded-3">
-          <div class="modal-header border-0">
-            <div>
-              <h5 class="modal-title fw-bold fs-4">Личный кабинет</h5>
-              <small class="text-secondary" id="cabinetUserInfo"></small>
-            </div>
+          <div class="modal-header border-0 pb-0">
+            <h5 class="modal-title fw-bold fs-4">Личный кабинет</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
           <div class="modal-body">
+            <!-- Выделенная область под личные данные -->
+            <div class="cabinet-profile-box mb-4">
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="d-flex align-items-center justify-content-center rounded-circle text-white fw-bold fs-4"
+                     style="width: 52px; height: 52px; background: var(--tpu-green); flex-shrink: 0;">
+                  <i class="bi bi-person-fill"></i>
+                </div>
+                <div>
+                  <h5 class="fw-bold mb-0" id="cabinetUserName">Студент ТПУ</h5>
+                  <div class="text-secondary small" id="cabinetUserEmail">demo@tpu.ru</div>
+                </div>
+              </div>
+
+              <div id="profileError" class="alert alert-danger d-none py-2 small"></div>
+
+              <form id="profileForm">
+                <div class="row g-3 align-items-end">
+                  <div class="col-12 col-md-5">
+                    <label class="form-label fw-semibold small mb-1">Ваше общежитие / корпус</label>
+                    <select id="profileDormitory" class="form-select">
+                      <option value="Общежитие №1">Общежитие №1</option>
+                      <option value="Общежитие №2">Общежитие №2</option>
+                      <option value="Общежитие №7">Общежитие №7</option>
+                      <option value="Общежитие №10">Общежитие №10</option>
+                      <option value="Общежитие №12">Общежитие №12</option>
+                      <option value="Общежитие №13">Общежитие №13</option>
+                      <option value="Общежитие №14">Общежитие №14</option>
+                      <option value="Общежитие №15">Общежитие №15</option>
+                      <option value="Общежитие №16">Общежитие №16</option>
+                      <option value="Общежитие №17">Общежитие №17</option>
+                      <option value="Общежитие №18">Общежитие №18</option>
+                      <option value="Общежитие №19">Общежитие №19</option>
+                      <option value="Учебные корпуса">Учебные корпуса</option>
+                    </select>
+                  </div>
+                  <div class="col-12 col-md-5">
+                    <label class="form-label fw-semibold small mb-1">Ссылка на ВК</label>
+                    <input type="text" id="profileVk" class="form-control" required placeholder="https://vk.ru/tpunews">
+                  </div>
+                  <div class="col-12 col-md-2 d-grid">
+                    <button type="submit" class="btn btn-tpu fw-semibold" id="btnSaveProfile">Сохранить</button>
+                  </div>
+                </div>
+                <div class="form-text mt-2">
+                  Общежитие и ссылка на ВК автоматически подставляются во все ваши объявления.
+                </div>
+              </form>
+            </div>
+
+            <h6 class="fw-bold text-uppercase text-secondary small mb-3">Мои объявления</h6>
             <div id="myAdsList" class="d-flex flex-column gap-3"></div>
           </div>
           <div class="modal-footer border-0">

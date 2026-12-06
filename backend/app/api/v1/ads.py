@@ -2,6 +2,7 @@ import math
 from typing import Annotated
 
 from app.api.deps import get_current_user
+from app.db.init_db import CATEGORY_DEFAULT_IMAGES, DEFAULT_VK_LINK
 from app.db.session import get_db
 from app.models import Ad, AdImage, Category, User
 from app.schemas.ad import AdCreate, AdListResponse, AdOut, AdUpdate, CategoryOut
@@ -136,11 +137,11 @@ def create_ad(
             detail="Категория не найдена",
         )
 
-    vk_link = payload.vk_link.strip() or current_user.vk_link
+    vk_link = current_user.vk_link or payload.vk_link.strip() or DEFAULT_VK_LINK
     if vk_link and not vk_link.startswith(("http://", "https://")):
-        vk_link = f"https://vk.com/{vk_link.lstrip('@/')}"
+        vk_link = f"https://vk.ru/{vk_link.lstrip('@/')}"
 
-    dormitory = payload.dormitory.strip() or current_user.dormitory
+    dormitory = current_user.dormitory or payload.dormitory.strip() or "Общежитие №12"
 
     new_ad = Ad(
         title=payload.title.strip(),
@@ -157,9 +158,13 @@ def create_ad(
     db.add(new_ad)
     db.flush()
 
-    for idx, url in enumerate(payload.image_urls[:5]):
-        if url.strip():
-            db.add(AdImage(ad_id=new_ad.id, image_url=url.strip(), position=idx))
+    clean_urls = [u.strip() for u in payload.image_urls[:5] if u.strip()]
+    if not clean_urls:
+        default_img = CATEGORY_DEFAULT_IMAGES.get(cat.slug, "/assets/demo-other.svg")
+        clean_urls = [default_img]
+
+    for idx, url in enumerate(clean_urls):
+        db.add(AdImage(ad_id=new_ad.id, image_url=url, position=idx))
 
     db.commit()
 

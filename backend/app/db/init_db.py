@@ -3,6 +3,17 @@ from app.db.session import Base, engine
 from app.models import Ad, AdImage, Category, User
 from sqlalchemy.orm import Session
 
+DEFAULT_VK_LINK = "https://vk.ru/tpunews"
+
+CATEGORY_DEFAULT_IMAGES = {
+    "study": "/assets/demo-books.svg",
+    "tech": "/assets/demo-tech.svg",
+    "dorm": "/assets/demo-dorm.svg",
+    "clothes": "/assets/demo-clothes.svg",
+    "sport": "/assets/demo-sport.svg",
+    "other": "/assets/demo-other.svg",
+}
+
 DEFAULT_CATEGORIES = [
     ("Учеба и книги", "study"),
     ("Техника и гаджеты", "tech"),
@@ -113,12 +124,18 @@ def init_db(db: Session) -> None:
             email="demo@tpu.ru",
             name="Студент ТПУ",
             hashed_password=hash_password("demo1234"),
-            vk_link="https://vk.com/tpu_ru",
+            vk_link=DEFAULT_VK_LINK,
             dormitory="Общежитие №12",
         )
         db.add(demo_user)
         db.commit()
         db.refresh(demo_user)
+    elif demo_user.vk_link == "https://vk.com/tpu_ru":
+        demo_user.vk_link = DEFAULT_VK_LINK
+        for ad in db.query(Ad).filter(Ad.user_id == demo_user.id).all():
+            if ad.vk_link == "https://vk.com/tpu_ru":
+                ad.vk_link = DEFAULT_VK_LINK
+        db.commit()
 
     if db.query(Ad).first() is None:
         for item in DEMO_ADS:

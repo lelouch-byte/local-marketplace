@@ -3,8 +3,15 @@ from typing import Annotated
 from app.api.deps import get_current_user
 from app.core.security import create_access_token, hash_password, verify_password
 from app.db.session import get_db
+from app.models.ad import Ad
 from app.models.user import User
-from app.schemas.auth import TokenOut, UserLogin, UserOut, UserRegister
+from app.schemas.auth import (
+    TokenOut,
+    UserLogin,
+    UserOut,
+    UserProfileUpdate,
+    UserRegister,
+)
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -14,7 +21,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 def _normalize_vk_link(vk_link: str) -> str:
     cleaned = vk_link.strip()
     if cleaned and not cleaned.startswith(("http://", "https://")):
-        cleaned = f"https://vk.com/{cleaned.lstrip('@/')}"
+        cleaned = f"https://vk.ru/{cleaned.lstrip('@/')}"
     return cleaned
 
 
@@ -71,4 +78,37 @@ def login(
 
 @router.get("/me", response_model=UserOut)
 def get_me(current_user: Annotated[User, Depends(get_current_user)]) -> UserOut:
+    return UserOut.model_validate(current_user)
+
+
+@router.patch("/me", response_model=UserOut)
+def update_me(
+    payload: UserProfileUpdate,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> UserOut:
+    if payload.name is not None:
+        current_user.name = payload.name.strip()
+
+    new_vk = None
+    if payload.vk_link is not None:
+        new_vk = _normalize_vk_link(payload.vk_link)
+        current_user.vk_link = new_vk
+
+    new_dorm = None
+    if payload.dormitory is not None:
+        new_dorm = payload.dormitory.strip()
+        current_user.dormitory = new_dorm
+
+    # Синхронизируем контакты и общежитие во всех объявлениях пользователя
+    if new_vk is not None or new_dorm is not None:
+        user_ads = db.query(Ad).filter(Ad.user_id == current_user.id).all()
+        for ad in user_ads:
+            if new_vk is not None:
+                ad.vk_link = new_vk
+            if new_dorm is not None:
+                ad.dormitory = new_dorm
+
+    db.commit()
+    db.refresh(current_user)
     return UserOut.model_validate(current_user)

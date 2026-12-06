@@ -8,7 +8,25 @@ const MEDIA_BASE =
         ? 'http://localhost:8000'
         : '';
 
-const PLACEHOLDER_IMG = `${MEDIA_BASE}/assets/placeholder.svg`;
+const DEFAULT_VK_LINK = 'https://vk.ru/tpunews';
+const CATEGORY_DEFAULT_IMAGES = {
+    study: '/assets/demo-books.svg',
+    tech: '/assets/demo-tech.svg',
+    dorm: '/assets/demo-dorm.svg',
+    clothes: '/assets/demo-clothes.svg',
+    sport: '/assets/demo-sport.svg',
+    other: '/assets/demo-other.svg',
+};
+
+function getAdCover(ad) {
+    if (ad.images && ad.images.length > 0 && ad.images[0].image_url) {
+        return resolveImg(ad.images[0].image_url);
+    }
+    const slug = ad.category?.slug || 'other';
+    return resolveImg(CATEGORY_DEFAULT_IMAGES[slug] || '/assets/demo-other.svg');
+}
+
+const PLACEHOLDER_IMG = `${MEDIA_BASE}/assets/demo-other.svg`;
 
 // DOM-элементы каталога
 const grid = document.getElementById('adsGrid');
@@ -155,13 +173,17 @@ btnOpenCreateAd.addEventListener('click', () => {
         authModal.show();
         return;
     }
-    // Автоподстановка контактов и общаги из профиля
-    document.getElementById('adVk').value = currentUser.vk_link || '';
-    if (currentUser.dormitory) {
-        document.getElementById('adDormitory').value = currentUser.dormitory;
-    }
+    const dormText = escapeHtml(currentUser.dormitory || 'Общежитие №12');
+    const vkText = escapeHtml(currentUser.vk_link || DEFAULT_VK_LINK);
+    document.getElementById('createAdProfileHint').innerHTML =
+        `<i class="bi bi-person-check me-1 text-success"></i><b>Из профиля:</b> ${dormText} • ${vkText}`;
     document.getElementById('formError').classList.add('d-none');
     createAdModal.show();
+});
+
+document.getElementById('btnEditProfileFromCreate').addEventListener('click', () => {
+    createAdModal.hide();
+    openCabinetModal();
 });
 
 document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -264,7 +286,7 @@ async function fetchAds(page = 1) {
 function renderAds(ads) {
     grid.innerHTML = '';
     ads.forEach((ad) => {
-        const cover = ad.images && ad.images.length > 0 ? resolveImg(ad.images[0].image_url) : PLACEHOLDER_IMG;
+        const cover = getAdCover(ad);
         const photoCountBadge =
             ad.images && ad.images.length > 1
                 ? `<span class="photo-count-badge"><i class="bi bi-camera me-1"></i>${ad.images.length}</span>`
@@ -387,11 +409,11 @@ function openDetailModal(ad) {
     condBadge.textContent = ad.condition === 'new' ? 'Новое' : 'Б/У';
     condBadge.className = ad.condition === 'new' ? 'badge bg-tpu' : 'badge bg-warning text-dark';
 
-    const vkLink = ad.vk_link || ad.owner?.vk_link || 'https://vk.com';
+    const vkLink = ad.vk_link || ad.owner?.vk_link || DEFAULT_VK_LINK;
     document.getElementById('detailVkLink').href = vkLink;
 
     // Построение галереи фото
-    const images = ad.images && ad.images.length > 0 ? ad.images.map((i) => resolveImg(i.image_url)) : [PLACEHOLDER_IMG];
+    const images = ad.images && ad.images.length > 0 ? ad.images.map((i) => resolveImg(i.image_url)) : [getAdCover(ad)];
     const carouselInner = document.getElementById('detailCarouselInner');
     const thumbsEl = document.getElementById('detailThumbs');
     const prevBtn = document.getElementById('detailPrevBtn');
@@ -534,15 +556,15 @@ createAdForm.addEventListener('submit', async (event) => {
             imageUrls = uploadData.urls || [];
         }
 
-        // 2) Создаём объявление
+        // 2) Создаём объявление (общежитие и ВК автоматически берутся из профиля)
         const payload = {
             title: document.getElementById('adTitle').value.trim(),
             category: document.getElementById('adCategory').value,
-            dormitory: document.getElementById('adDormitory').value,
+            dormitory: currentUser?.dormitory || '',
             deal_type: adDealTypeEl.value,
             condition: document.getElementById('adCondition').value,
             price: Number(adPriceEl.value || 0),
-            vk_link: document.getElementById('adVk').value.trim(),
+            vk_link: currentUser?.vk_link || DEFAULT_VK_LINK,
             description: document.getElementById('adDescription').value.trim(),
             image_urls: imageUrls,
         };
@@ -579,12 +601,54 @@ createAdForm.addEventListener('submit', async (event) => {
 });
 
 // --- 6. ЛИЧНЫЙ КАБИНЕТ (ФТ-09) ---
-btnOpenCabinet.addEventListener('click', () => {
+function openCabinetModal() {
     if (!currentUser) return;
-    document.getElementById('cabinetUserInfo').textContent =
-        `${currentUser.name} • ${currentUser.email} • ${currentUser.dormitory || 'Кампус ТПУ'}`;
+    document.getElementById('cabinetUserName').textContent = currentUser.name || 'Студент ТПУ';
+    document.getElementById('cabinetUserEmail').textContent = currentUser.email || '';
+    document.getElementById('profileDormitory').value = currentUser.dormitory || 'Общежитие №12';
+    document.getElementById('profileVk').value = currentUser.vk_link || DEFAULT_VK_LINK;
+    document.getElementById('profileError').classList.add('d-none');
     cabinetModal.show();
     loadMyAds();
+}
+
+btnOpenCabinet.addEventListener('click', openCabinetModal);
+
+document.getElementById('profileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById('profileError');
+    errBox.classList.add('d-none');
+    const saveBtn = document.getElementById('btnSaveProfile');
+    saveBtn.disabled = true;
+    saveBtn.textContent = '...';
+
+    try {
+        const res = await fetch(`${API_BASE}/auth/me`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${getToken()}`,
+            },
+            body: JSON.stringify({
+                dormitory: document.getElementById('profileDormitory').value,
+                vk_link: document.getElementById('profileVk').value.trim(),
+            }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Не удалось сохранить данные профиля');
+
+        currentUser = data;
+        updateAuthUI();
+        showToast('Профиль обновлён!');
+        loadMyAds();
+        fetchAds(currentPage);
+    } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('d-none');
+    } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Сохранить';
+    }
 });
 
 async function loadMyAds() {
@@ -606,22 +670,22 @@ async function loadMyAds() {
 
         container.innerHTML = myAds
             .map((ad) => {
-                const cover = ad.images && ad.images.length > 0 ? resolveImg(ad.images[0].image_url) : PLACEHOLDER_IMG;
+                const cover = getAdCover(ad);
                 const statusBadge = ad.is_active
-                    ? '<span class="badge bg-tpu">Активно</span>'
-                    : '<span class="badge bg-secondary">Снято с публикации</span>';
+                    ? '<span class="badge bg-tpu flex-shrink-0">Активно</span>'
+                    : '<span class="badge bg-secondary flex-shrink-0">Снято</span>';
                 const toggleLabel = ad.is_active ? 'Снять с публикации' : 'Вернуть в каталог';
                 return `
-                    <div class="d-flex align-items-center gap-3 p-3 border rounded-3 bg-light flex-wrap">
-                        <img src="${cover}" style="width: 84px; height: 64px; object-fit: cover; border-radius: 6px;" alt="">
-                        <div class="flex-grow-1">
+                    <div class="cabinet-ad-card">
+                        <img src="${cover}" class="cabinet-ad-thumb" alt="">
+                        <div class="cabinet-ad-info">
                             <div class="d-flex align-items-center gap-2 mb-1">
                                 ${statusBadge}
-                                <span class="fw-bold">${escapeHtml(ad.title)}</span>
+                                <span class="cabinet-ad-title" title="${escapeHtml(ad.title)}">${escapeHtml(ad.title)}</span>
                             </div>
-                            <div class="small text-secondary">${formatPrice(ad)} • ${escapeHtml(ad.dormitory || 'Кампус ТПУ')}</div>
+                            <div class="small text-secondary text-truncate">${formatPrice(ad)} • ${escapeHtml(ad.dormitory || 'Кампус ТПУ')}</div>
                         </div>
-                        <div class="d-flex gap-2">
+                        <div class="cabinet-ad-actions">
                             <button class="btn btn-sm btn-outline-secondary btn-toggle-ad" data-id="${ad.id}" data-active="${ad.is_active}">
                                 ${toggleLabel}
                             </button>
