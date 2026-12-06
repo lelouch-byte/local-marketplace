@@ -137,11 +137,11 @@ def create_ad(
             detail="Категория не найдена",
         )
 
-    vk_link = current_user.vk_link or payload.vk_link.strip() or DEFAULT_VK_LINK
+    vk_link = payload.vk_link.strip() or current_user.vk_link or DEFAULT_VK_LINK
     if vk_link and not vk_link.startswith(("http://", "https://")):
         vk_link = f"https://vk.ru/{vk_link.lstrip('@/')}"
 
-    dormitory = current_user.dormitory or payload.dormitory.strip() or "Общежитие №12"
+    dormitory = payload.dormitory.strip() or current_user.dormitory or "Общежитие №12"
 
     new_ad = Ad(
         title=payload.title.strip(),

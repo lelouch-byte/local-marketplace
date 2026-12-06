@@ -110,9 +110,13 @@ function getDealTypeName(type) {
 }
 
 function getDealBadgeClass(type) {
-    if (type === 'free') return 'bg-success';
-    if (type === 'exchange') return 'bg-info text-dark';
-    return 'bg-tpu';
+    if (type === 'free') return 'badge-deal-free';
+    if (type === 'exchange') return 'badge-deal-exchange';
+    return 'badge-deal-sale';
+}
+
+function getConditionBadgeClass(condition) {
+    return condition === 'new' ? 'badge-cond-new' : 'badge-cond-used';
 }
 
 function formatPrice(ad) {
@@ -173,17 +177,10 @@ btnOpenCreateAd.addEventListener('click', () => {
         authModal.show();
         return;
     }
-    const dormText = escapeHtml(currentUser.dormitory || 'Общежитие №12');
-    const vkText = escapeHtml(currentUser.vk_link || DEFAULT_VK_LINK);
-    document.getElementById('createAdProfileHint').innerHTML =
-        `<i class="bi bi-person-check me-1 text-success"></i><b>Из профиля:</b> ${dormText} • ${vkText}`;
+    document.getElementById('adDormitory').value = currentUser.dormitory || 'Общежитие №12';
+    document.getElementById('adVk').value = currentUser.vk_link || DEFAULT_VK_LINK;
     document.getElementById('formError').classList.add('d-none');
     createAdModal.show();
-});
-
-document.getElementById('btnEditProfileFromCreate').addEventListener('click', () => {
-    createAdModal.hide();
-    openCabinetModal();
 });
 
 document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -291,9 +288,7 @@ function renderAds(ads) {
             ad.images && ad.images.length > 1
                 ? `<span class="photo-count-badge"><i class="bi bi-camera me-1"></i>${ad.images.length}</span>`
                 : '';
-        const condBadge = ad.condition === 'new'
-            ? '<span class="badge bg-tpu">Новое</span>'
-            : '<span class="badge bg-warning text-dark">Б/У</span>';
+        const condBadge = `<span class="badge ${getConditionBadgeClass(ad.condition)}">${ad.condition === 'new' ? 'Новое' : 'Б/У'}</span>`;
         const dealBadge = `<span class="badge ${getDealBadgeClass(ad.deal_type)}">${getDealTypeName(ad.deal_type)}</span>`;
 
         const cardHTML = `
@@ -407,7 +402,7 @@ function openDetailModal(ad) {
 
     const condBadge = document.getElementById('detailConditionBadge');
     condBadge.textContent = ad.condition === 'new' ? 'Новое' : 'Б/У';
-    condBadge.className = ad.condition === 'new' ? 'badge bg-tpu' : 'badge bg-warning text-dark';
+    condBadge.className = `badge ${getConditionBadgeClass(ad.condition)}`;
 
     const vkLink = ad.vk_link || ad.owner?.vk_link || DEFAULT_VK_LINK;
     document.getElementById('detailVkLink').href = vkLink;
@@ -556,15 +551,15 @@ createAdForm.addEventListener('submit', async (event) => {
             imageUrls = uploadData.urls || [];
         }
 
-        // 2) Создаём объявление (общежитие и ВК автоматически берутся из профиля)
+        // 2) Создаём объявление (значения из формы, предзаполненные из профиля)
         const payload = {
             title: document.getElementById('adTitle').value.trim(),
             category: document.getElementById('adCategory').value,
-            dormitory: currentUser?.dormitory || '',
+            dormitory: document.getElementById('adDormitory').value,
             deal_type: adDealTypeEl.value,
             condition: document.getElementById('adCondition').value,
             price: Number(adPriceEl.value || 0),
-            vk_link: currentUser?.vk_link || DEFAULT_VK_LINK,
+            vk_link: document.getElementById('adVk').value.trim(),
             description: document.getElementById('adDescription').value.trim(),
             image_urls: imageUrls,
         };

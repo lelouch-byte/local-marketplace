@@ -3,7 +3,6 @@ from typing import Annotated
 from app.api.deps import get_current_user
 from app.core.security import create_access_token, hash_password, verify_password
 from app.db.session import get_db
-from app.models.ad import Ad
 from app.models.user import User
 from app.schemas.auth import (
     TokenOut,
@@ -89,25 +88,10 @@ def update_me(
 ) -> UserOut:
     if payload.name is not None:
         current_user.name = payload.name.strip()
-
-    new_vk = None
     if payload.vk_link is not None:
-        new_vk = _normalize_vk_link(payload.vk_link)
-        current_user.vk_link = new_vk
-
-    new_dorm = None
+        current_user.vk_link = _normalize_vk_link(payload.vk_link)
     if payload.dormitory is not None:
-        new_dorm = payload.dormitory.strip()
-        current_user.dormitory = new_dorm
-
-    # Синхронизируем контакты и общежитие во всех объявлениях пользователя
-    if new_vk is not None or new_dorm is not None:
-        user_ads = db.query(Ad).filter(Ad.user_id == current_user.id).all()
-        for ad in user_ads:
-            if new_vk is not None:
-                ad.vk_link = new_vk
-            if new_dorm is not None:
-                ad.dormitory = new_dorm
+        current_user.dormitory = payload.dormitory.strip()
 
     db.commit()
     db.refresh(current_user)

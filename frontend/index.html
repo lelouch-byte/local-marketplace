@@ -240,14 +240,33 @@
                   <input type="number" class="form-control" id="adPrice" required min="0" value="0">
                   <div class="form-text" id="dealHint">Цена 0 ₽ автоматически ставит «Отдам даром»</div>
                 </div>
-                <div class="col-12">
-                  <div class="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <div class="small text-secondary" id="createAdProfileHint">
-                      Контакты и общежитие подтянутся из вашего профиля.
-                    </div>
-                    <button type="button" class="btn btn-sm btn-outline-tpu" id="btnEditProfileFromCreate">
-                      Изменить в профиле
-                    </button>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Общежитие / корпус *</label>
+                  <select class="form-select" id="adDormitory" required>
+                    <option value="Общежитие №1">Общежитие №1</option>
+                    <option value="Общежитие №2">Общежитие №2</option>
+                    <option value="Общежитие №7">Общежитие №7</option>
+                    <option value="Общежитие №10">Общежитие №10</option>
+                    <option value="Общежитие №12">Общежитие №12</option>
+                    <option value="Общежитие №13">Общежитие №13</option>
+                    <option value="Общежитие №14">Общежитие №14</option>
+                    <option value="Общежитие №15">Общежитие №15</option>
+                    <option value="Общежитие №16">Общежитие №16</option>
+                    <option value="Общежитие №17">Общежитие №17</option>
+                    <option value="Общежитие №18">Общежитие №18</option>
+                    <option value="Общежитие №19">Общежитие №19</option>
+                    <option value="Учебные корпуса">Учебные корпуса</option>
+                  </select>
+                  <div class="invalid-feedback">Укажите общежитие.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Ссылка на ВК для связи *</label>
+                  <input type="text" class="form-control" id="adVk" required placeholder="https://vk.ru/tpunews">
+                  <div class="invalid-feedback">Укажите ссылку на ВК.</div>
+                </div>
+                <div class="col-12 mt-1">
+                  <div class="form-text text-success">
+                    <i class="bi bi-info-circle me-1"></i>Общежитие и ссылка на ВК заполнены автоматически из вашего профиля — при желании их можно изменить для этого объявления.
                   </div>
                 </div>
                 <div class="col-12">
@@ -411,7 +430,7 @@
                   </div>
                 </div>
                 <div class="form-text mt-2">
-                  Общежитие и ссылка на ВК автоматически подставляются во все ваши объявления.
+                  Эти данные будут автоматически подставляться при создании новых объявлений (прошлые объявления не меняются).
                 </div>
               </form>
             </div>
