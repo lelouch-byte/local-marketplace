@@ -42,7 +42,7 @@ html, body {
 .badge-deal-sale { background-color: #008746 !important; color: #ffffff !important; }
 .badge-deal-free { background-color: #7c3aed !important; color: #ffffff !important; }
 .badge-deal-exchange { background-color: #2563eb !important; color: #ffffff !important; }
-.badge-cond-new { background-color: #0891b2 !important; color: #ffffff !important; }
+.badge-cond-new { background-color: var(--tpu-dark) !important; color: #ffffff !important; }
 .badge-cond-used { background-color: #f59e0b !important; color: #1a1a1a !important; }
 
 /* Карточки с анимацией */
