@@ -42,8 +42,8 @@ html, body {
 .badge-deal-sale { background-color: #008746 !important; color: #ffffff !important; }
 .badge-deal-free { background-color: #7c3aed !important; color: #ffffff !important; }
 .badge-deal-exchange { background-color: #2563eb !important; color: #ffffff !important; }
-.badge-cond-new { background-color: var(--tpu-dark) !important; color: #ffffff !important; }
-.badge-cond-used { background-color: #f59e0b !important; color: #1a1a1a !important; }
+.badge-cond-new { background-color: #ffe4e6 !important; color: #be123c !important; border: 1px solid #fecdd3; }
+.badge-cond-used { background-color: #fef3c7 !important; color: #92400e !important; border: 1px solid #fde68a; }
 
 /* Карточки с анимацией */
 .ad-card {
